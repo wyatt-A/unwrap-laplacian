@@ -54,8 +54,16 @@ mod tests {
 
 /// performs phase unwrapping with the laplace method. Input is assumed to be 3-D
 pub fn unwrap_laplace(freq:&[f32], dims:&[usize], vox_size:&[f32]) -> Vec<f32> {
+
     // construct laplacian kernel in frequency domain
-    let mut kern = laplacian_kernel(dims,vox_size);
+    let mut kern = if dims[2] == 1 {
+        println!("building 2-D kernel");
+        laplacian_kernel2(&dims[0..2], &vox_size[0..2])
+    }else {
+        println!("building 3-D kernel");
+        laplacian_kernel3(dims, vox_size)
+    };
+
     // avoid small imaginary component error
     kern.iter_mut().for_each(|x| x.im = 0.);
 
@@ -101,11 +109,53 @@ pub fn unwrap_laplace(freq:&[f32], dims:&[usize], vox_size:&[f32]) -> Vec<f32> {
 }
 
 
+pub fn laplacian_kernel2(
+    dims: &[usize],
+    vox_size: &[f32],
+) -> Vec<Complex32> {
+    assert_eq!(dims.len(), 2);
+    assert_eq!(vox_size.len(), 2);
 
+    let nx = dims[0];
+    let ny = dims[1];
+
+    assert!(nx > 0 && ny > 0);
+    assert!(vox_size.iter().all(|&v| v.is_finite() && v > 0.0));
+
+    let dx = vox_size[0];
+    let dy = vox_size[1];
+
+    let pi = std::f32::consts::PI;
+
+    // Precompute eigenvalues along each axis.
+    let kx: Vec<f32> = (0..nx)
+        .map(|i| {
+            -4.0 / dx.powi(2)
+                * (pi * i as f32 / nx as f32).sin().powi(2)
+        })
+        .collect();
+
+    let ky: Vec<f32> = (0..ny)
+        .map(|i| {
+            -4.0 / dy.powi(2)
+                * (pi * i as f32 / ny as f32).sin().powi(2)
+        })
+        .collect();
+
+    (0..nx * ny)
+        .into_par_iter()
+        .map(|i| {
+            let x = i % nx;
+            let y = i / nx;
+
+            Complex32::new(kx[x] + ky[y], 0.0)
+        })
+        .collect()
+}
 
 
 /// constructs a laplacian kernel in the frequency domain
-pub fn laplacian_kernel(dims:&[usize], vox_size:&[f32]) -> Vec<Complex32> {
+pub fn laplacian_kernel3(dims:&[usize], vox_size:&[f32]) -> Vec<Complex32> {
 
     assert_eq!(dims.len(), vox_size.len());
     assert_eq!(dims.len(), 3);

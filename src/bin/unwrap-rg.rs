@@ -2,12 +2,6 @@ use std::path::PathBuf;
 use array_lib::io_cfl::{read_cfl, write_cfl};
 use clap::Parser;
 use rayon::prelude::*;
-use std::cmp::Ordering;
-use std::collections::BinaryHeap;
-use std::f32::consts::PI;
-use std::time::Instant;
-use array_lib::ArrayDim;
-use array_lib::cfl::num_traits::Zero;
 use array_lib::num_complex::Complex32;
 use unwrap_laplacian::unwrap_rg::unwrap_rg;
 

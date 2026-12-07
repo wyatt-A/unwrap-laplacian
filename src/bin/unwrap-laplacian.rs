@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::str::FromStr;
 use array_lib::io_nrrd::{read_nrrd, write_nrrd, Encoding};
 use clap::Parser;
-use unwrap_laplacian::unwrap;
+use unwrap_laplacian::unwrap_laplace;
 
 #[derive(Parser,Debug)]
 struct Args {
@@ -37,7 +37,7 @@ fn main() -> Result<(),String> {
         vec![1.,1.,1.]
     };
 
-    let unwrapped = unwrap(&x,a_dims.shape_ns(),&vox_size);
+    let unwrapped = unwrap_laplace(&x, a_dims.shape_ns(), &vox_size);
 
     if let Some(ext) = args.output.extension() {
         match ext.to_str().unwrap() {

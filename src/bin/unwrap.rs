@@ -4,7 +4,7 @@ use array_lib::io_cfl::{read_cfl, write_cfl};
 use array_lib::num_complex::Complex32;
 use clap::Parser;
 use rayon::prelude::*;
-use unwrap_laplacian::unwrap;
+use unwrap_laplacian::unwrap_laplace;
 
 #[derive(Parser,Debug)]
 struct Args {
@@ -38,7 +38,7 @@ fn main() {
     assert_eq!(nx*ny*nz,dims.numel(),"input must only contain spatial dimensions");
     let mut phase:Vec<_> = x.par_iter().map(|x|x.to_polar().1).collect();
     let spacing = [args.x_spacing, args.y_spacing, args.z_spacing];
-    let unwrapped = unwrap(&phase,&[nx,ny,nz],&spacing);
+    let unwrapped = unwrap_laplace(&phase, &[nx,ny,nz], &spacing);
 
     let result = if args.laplacian_only {
         unwrapped

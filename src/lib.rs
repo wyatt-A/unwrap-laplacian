@@ -28,7 +28,7 @@ mod tests {
         let dims:[usize;3] = [256,256,256];
         let vox_size = [1.,1.,1.];
         let wrapped = wrapped_gaussian(&dims,4.);
-        let unwrapped = unwrap(&wrapped,&dims,&vox_size);
+        let unwrapped = unwrap_laplace(&wrapped, &dims, &vox_size);
         write_nrrd("test_unwrapped",&unwrapped,ArrayDim::from_shape(&dims),None,true,Encoding::raw);
     }
 
@@ -52,8 +52,8 @@ mod tests {
 
 }
 
-
-pub fn unwrap(freq:&[f32], dims:&[usize], vox_size:&[f32]) -> Vec<f32> {
+/// performs phase unwrapping with the laplace method. Input is assumed to be 3-D
+pub fn unwrap_laplace(freq:&[f32], dims:&[usize], vox_size:&[f32]) -> Vec<f32> {
     // construct laplacian kernel in frequency domain
     let mut kern = laplacian_kernel(dims,vox_size);
     // avoid small imaginary component error

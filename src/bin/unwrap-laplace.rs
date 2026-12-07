@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use array_lib::io_cfl::{read_cfl, write_cfl};
 use array_lib::num_complex::Complex32;
 use clap::Parser;
-use unwrap_laplacian::unwrap;
+use unwrap_laplacian::unwrap_laplace;
 use rayon::prelude::*;
 
 #[derive(Parser,Debug)]
@@ -61,7 +61,7 @@ fn main() {
 
     let count = AtomicUsize::new(0);
     f_iter.zip(r_iter).enumerate().for_each(|(i,(f,r))|{
-        let tmp = unwrap(&f,&[nx,ny,nz],&[sx,sy,sz]);
+        let tmp = unwrap_laplace(&f, &[nx,ny,nz], &[sx,sy,sz]);
         r.iter_mut().zip(tmp.into_iter()).for_each(|(r,t)| r.re = t);
         let c = count.fetch_add(1,Ordering::Relaxed);
         println!("completed batch {} of {}", c + 1,nb);

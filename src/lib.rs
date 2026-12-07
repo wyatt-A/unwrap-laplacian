@@ -57,10 +57,8 @@ pub fn unwrap_laplace(freq:&[f32], dims:&[usize], vox_size:&[f32]) -> Vec<f32> {
 
     // construct laplacian kernel in frequency domain
     let mut kern = if dims[2] == 1 {
-        println!("building 2-D kernel");
         laplacian_kernel2(&dims[0..2], &vox_size[0..2])
     }else {
-        println!("building 3-D kernel");
         laplacian_kernel3(dims, vox_size)
     };
 
